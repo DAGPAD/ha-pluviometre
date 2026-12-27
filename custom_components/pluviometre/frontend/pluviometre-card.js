@@ -150,24 +150,33 @@ class PluviometreCard extends HTMLElement {
     const view = this._view;
     const ask = (period, start) => this._hass.callWS({
       type: "recorder/statistics_during_period", statistic_ids: [id], period,
-      start_time: start.toISOString(), types: ["change", "sum"], units: { distance: "mm" },
+      start_time: start.toISOString(), types: ["change", "state", "sum"], units: { distance: "mm" },
     }).then((r) => r[id] || []);
     try {
-      /* The current hour only exists in the 5-minute statistics. */
+      /* The current hour mostly exists in the 5-minute statistics. */
       const [rows, live] = await Promise.all([
         ask(view, this._start(view, VIEWS[view] - 1)),
-        view === "hour" ? ask("5minute", this._start("hour", 0)) : [],
+        view === "hour" ? ask("5minute", this._start("hour", 1)) : [],
       ]);
       if (view !== this._view) return;
       const sums = {};
       for (const row of rows) sums[this._bucket(view, row.start)] = Math.max(0, row.change || 0);
-      if (live.length) {
+      if (view === "hour") {
         /* Compare with the last full hour: the first 5-minute row ever has no reliable change. */
-        const now = this._bucket(view, live[0].start);
+        const now = this._bucket(view, this._start("hour", 0));
+        const current = live.filter((r) => this._bucket(view, r.start) === now);
         const before = rows.filter((r) => this._bucket(view, r.start) !== now).pop();
-        sums[now] = before
-          ? Math.max(0, live[live.length - 1].sum - before.sum)
-          : live.reduce((s, r) => s + Math.max(0, r.change || 0), 0);
+        let amount = 0;
+        if (current.length) {
+          amount = before
+            ? current[current.length - 1].sum - before.sum
+            : current.reduce((s, r) => s + Math.max(0, r.change || 0), 0);
+        }
+        /* Rain since the last 5-minute row is not in the statistics yet. */
+        const last = live[live.length - 1];
+        const total = parseFloat(this._hass.states[id]?.state);
+        if (Number.isFinite(total)) amount += Math.max(0, total - (last?.state ?? (rows.length ? total : 0)));
+        sums[now] = Math.max(0, amount);
       }
       this._rows = sums;
       this._failed = false;

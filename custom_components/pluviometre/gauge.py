@@ -32,6 +32,7 @@ from .const import (
     DEFAULT_DRY_AFTER,
     DEFAULT_MM_PER_PULSE,
     DOMAIN,
+    RESET_BELOW,
 )
 from .history import async_import_history
 
@@ -194,7 +195,10 @@ class RainGauge:
             factor, one_step = self.mm_per_pulse, 1.0
 
         now = dt_util.utcnow()
-        previous, self._last_value = self._last_value, value
+        previous = self._last_value
+        if previous is not None and previous * RESET_BELOW <= value < previous:
+            return  # A small correction: neither rain nor a reset.
+        self._last_value = value
         if previous is None:
             self._save()
             return

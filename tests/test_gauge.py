@@ -65,6 +65,13 @@ async def test_brief_return_to_zero(hass):
     assert gauge.total == 0.5
 
 
+async def test_small_correction(hass):
+    """Lowering the counter by one is not a reset."""
+    gauge = (await _add(hass)).runtime_data
+    await _set(hass, "99", "100", "101")
+    assert gauge.total == 0.5
+
+
 async def test_restart(hass):
     """Totals survive, and rain counted meanwhile is added."""
     entry = await _add(hass)
@@ -121,7 +128,7 @@ def test_former_sensor_resets():
         0,
         1,
     ]
-    assert amounts([{"start": 0, "max": s} for s, _ in rows]) == [2, 3, 0, 1]
+    assert amounts([{"start": 0, "max": s} for s, _ in rows]) == [0, 3, 0, 1]
 
 
 async def test_history(hass, freezer):

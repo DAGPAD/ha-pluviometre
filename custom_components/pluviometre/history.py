@@ -21,6 +21,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import DistanceConverter
 
+from .const import RESET_BELOW
+
 MM = UnitOfLength.MILLIMETERS
 UNITS = {DistanceConverter.UNIT_CLASS: MM}
 
@@ -50,11 +52,12 @@ def rain_between_rows(rows: Iterable[dict]) -> list[tuple[datetime, float]]:
             continue
         total = row.get("sum")
         if previous is None:
-            amount = value if total is None else total
+            # Without a sum, nothing tells when the first value fell.
+            amount = 0.0 if total is None else total
         elif total is not None and previous_sum is not None and total >= previous_sum:
             amount = total - previous_sum
         else:
-            amount = value - previous if value >= previous else value
+            amount = value if value < previous * RESET_BELOW else value - previous
         previous, previous_sum = value, total
         result.append((dt_util.utc_from_timestamp(row["start"]), max(0.0, amount)))
     return result

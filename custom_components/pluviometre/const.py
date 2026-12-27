@@ -10,3 +10,6 @@ CONF_HISTORY = "history"
 DEFAULT_NAME = "Pluviomètre"
 DEFAULT_MM_PER_PULSE = 0.3
 DEFAULT_DRY_AFTER = 30
+
+# Like Home Assistant: a drop is a reset only below this share of the last value.
+RESET_BELOW = 0.9
