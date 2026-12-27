@@ -12,7 +12,7 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import UnitOfPrecipitationDepth
+from homeassistant.const import EntityCategory, UnitOfPrecipitationDepth, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -25,7 +25,7 @@ from .gauge import RainGauge
 class RainSensorDescription(SensorEntityDescription):
     """A value read from the rain gauge."""
 
-    value: Callable[[RainGauge], float | datetime | None]
+    value: Callable[[RainGauge], float | int | datetime | None]
     device_class: SensorDeviceClass | None = SensorDeviceClass.PRECIPITATION
 
 
@@ -46,6 +46,20 @@ SENSORS = (
         key="last_rain",
         value=lambda gauge: gauge.last_rain,
         device_class=SensorDeviceClass.TIMESTAMP,
+    ),
+    RainSensorDescription(
+        key="test_pulses",
+        value=lambda gauge: gauge.test_pulses,
+        device_class=None,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    RainSensorDescription(
+        key="test_seconds",
+        value=lambda gauge: gauge.test_seconds,
+        device_class=None,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        suggested_display_precision=0,
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
 )
 
@@ -75,7 +89,7 @@ class RainSensor(RainEntity, SensorEntity):
             self._attr_suggested_display_precision = 1
 
     @property
-    def native_value(self) -> float | datetime | None:
+    def native_value(self) -> float | int | datetime | None:
         """Read the value."""
         value = self.entity_description.value(self.gauge)
         return round(value, 3) if isinstance(value, float) else value

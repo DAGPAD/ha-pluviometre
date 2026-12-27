@@ -41,17 +41,34 @@
         "data": {
           "source": "Rain gauge entity",
           "mm_per_pulse": "Rain for one pulse",
-          "dry_after": "Rain ends after"
+          "dry_after": "Rain ends after",
+          "heavy_rain": "Heavy rain correction"
         },
         "data_description": {
           "source": "The pulse counter, the contact that tips, or a rain sensor in mm.",
           "mm_per_pulse": "Amount of rain that tips the bucket once, found in the manual. Common value: 0.3 mm. Not used if the sensor already gives mm.",
-          "dry_after": "Time without any pulse before “Raining” turns off."
+          "dry_after": "Time without any pulse before “Raining” turns off.",
+          "heavy_rain": "Adds the water lost when the bucket tips fast. Only for a sensor that counts pulses. The next screen asks for two measurements."
+        }
+      },
+      "heavy_rain": {
+        "title": "Heavy rain correction",
+        "description": "Pour the same amount of water twice, with the “Test mode” switch on: once slowly, once fast. Copy here what “Test: pulses” and “Test: duration” show. The correction only applies to future rain.",
+        "data": {
+          "slow_pulses": "Slow pour: pulses",
+          "fast_pulses": "Fast pour: pulses",
+          "fast_seconds": "Fast pour: duration"
+        },
+        "data_description": {
+          "fast_seconds": "Time between the first and the last pulse."
         }
       }
     },
     "error": {
-      "intensity": "This sensor gives an intensity (mm/h), not an amount of rain. Choose the counter or a sensor in mm."
+      "intensity": "This sensor gives an intensity (mm/h), not an amount of rain. Choose the counter or a sensor in mm.",
+      "already_mm": "This sensor already gives mm: the pulses are not visible, so they cannot be corrected. Choose your pulse counter, or clear this box.",
+      "no_loss": "The fast pour has as many pulses as the slow one, or more: there is nothing to correct. Check that the numbers are not swapped.",
+      "too_much_loss": "More than half of the pulses are missing: the sensor misses too many for a reliable correction. Test again, pouring less fast."
     }
   },
   "entity": {
@@ -79,6 +96,12 @@
       },
       "last_rain": {
         "name": "Last rain"
+      },
+      "test_pulses": {
+        "name": "Test: pulses"
+      },
+      "test_seconds": {
+        "name": "Test: duration"
       }
     },
     "binary_sensor": {
@@ -88,6 +111,11 @@
           "on": "Yes",
           "off": "No"
         }
+      }
+    },
+    "switch": {
+      "test": {
+        "name": "Test mode"
       }
     }
   }

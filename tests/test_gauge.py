@@ -19,6 +19,7 @@ from pytest_homeassistant_custom_component.components.recorder.common import (
     do_adhoc_statistics,
 )
 
+from custom_components.pluviometre.gauge import HeavyRain
 from custom_components.pluviometre.history import rain_between_rows
 
 SOURCE = "counter.pulses"
@@ -97,6 +98,54 @@ async def test_amount(hass):
     gauge = (await _add(hass, source, "3", "mm")).runtime_data
     await _set(hass, "4.2", "0", "0.6", source=source, unit="mm")
     assert gauge.total == pytest.approx(1.8)
+
+
+async def test_heavy_rain(hass, freezer):
+    """Close tips count more, up to the measured difference."""
+    # 60 slow tips; 51 fast ones, one per second: 0.15 s lost at each tip.
+    correction = HeavyRain(60, 51, 50)
+    assert correction.lost_seconds == pytest.approx(0.15)
+    assert 51 * correction.factor(1) == pytest.approx(60)
+    assert correction.factor(0.1) == pytest.approx(60 / 51)
+    assert correction.factor(3600) == pytest.approx(1, abs=0.001)
+
+    entry = await _add(hass)
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            **entry.options,
+            "heavy_rain": True,
+            "slow_pulses": 60,
+            "fast_pulses": 51,
+            "fast_seconds": 50,
+        },
+    )
+    await hass.async_block_till_done()
+    gauge = entry.runtime_data
+    await _set(hass, "101")
+    assert gauge.total == 0.5
+    freezer.tick(2)
+    await _set(hass, "103")
+    assert gauge.total == pytest.approx(0.5 + 60 / 51)
+
+
+async def test_mode(hass, freezer):
+    """Poured water is counted apart, and a forgotten test ends."""
+    gauge = (await _add(hass)).runtime_data
+    test = {"entity_id": "switch.pluie_test_mode"}
+    await hass.services.async_call("switch", "turn_on", test, blocking=True)
+    await _set(hass, "101")
+    freezer.tick(20)
+    await _set(hass, "103")
+    assert hass.states.get("sensor.pluie_test_pulses").state == "3"
+    assert float(hass.states.get("sensor.pluie_test_duration").state) == 20
+    assert gauge.total == 0
+    freezer.tick(timedelta(minutes=31))
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done()
+    assert hass.states.get("switch.pluie_test_mode").state == "off"
+    await _set(hass, "104")
+    assert gauge.total == 0.5
 
 
 async def test_periods(hass, freezer):

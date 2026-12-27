@@ -32,6 +32,19 @@ Pour changer un réglage plus tard, ouvre l'intégration et clique sur la roue d
 
 Exemple : 10 ml versés dans un entonnoir de 55 cm² donnent 6 impulsions, soit 10 × 10 ÷ (55 × 6) = 0,303 mm.
 
+### Corriger les fortes pluies
+
+Quand l'auget bascule vite, un peu d'eau tombe à côté. Pour ajouter cette eau, il faut deux mesures. Le réglage est désactivé par défaut et ne marche qu'avec un capteur qui compte les impulsions.
+
+1. Sur la page de l'appareil Pluviomètre, allume **Mode test** : l'eau versée ne comptera pas comme de la pluie.
+2. Verse 100 ml très lentement, en 15 minutes environ. Note **Test : impulsions**.
+3. Éteins puis rallume **Mode test** pour repartir de zéro.
+4. Verse encore 100 ml, en 1 minute environ. Note **Test : impulsions** et **Test : durée**.
+5. Éteins **Mode test**. Il s'éteint aussi tout seul après 30 minutes sans impulsion.
+6. Ouvre les réglages de l'intégration, coche **Correction forte pluie**, valide et entre les trois nombres.
+
+Plus les impulsions sont rapprochées, plus la correction est forte, sans jamais dépasser l'écart que tu as mesuré. La pluie déjà enregistrée ne change pas.
+
 ## Carte
 
 Modifie ton tableau de bord, clique sur **Ajouter une carte** et cherche **Pluviomètre**. La carte trouve le pluviomètre toute seule. Si tu ne la vois pas, recharge la page avec Ctrl + F5.

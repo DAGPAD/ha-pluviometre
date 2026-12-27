@@ -17,7 +17,7 @@ from .const import DOMAIN
 from .gauge import RainGauge
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.SENSOR, Platform.SWITCH]
 CARD_URL = f"/{DOMAIN}/pluviometre-card.js"
 
 type RainConfigEntry = ConfigEntry[RainGauge]

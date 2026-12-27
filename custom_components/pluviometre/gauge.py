@@ -26,8 +26,12 @@ from homeassistant.util.unit_conversion import DistanceConverter
 
 from .const import (
     CONF_DRY_AFTER,
+    CONF_FAST_PULSES,
+    CONF_FAST_SECONDS,
+    CONF_HEAVY_RAIN,
     CONF_HISTORY,
     CONF_MM_PER_PULSE,
+    CONF_SLOW_PULSES,
     CONF_SOURCE,
     DEFAULT_DRY_AFTER,
     DEFAULT_MM_PER_PULSE,
@@ -40,6 +44,8 @@ SAVE_DELAY = 5
 # A source that drops then climbs back this fast was only restarting.
 GLITCH_WINDOW = timedelta(minutes=2)
 HOUR = timedelta(hours=1)
+# A forgotten test must not hide real rain for long.
+TEST_TIMEOUT = timedelta(minutes=30)
 PERIODS = ("day", "week", "month", "year")
 
 
@@ -53,6 +59,29 @@ def period_keys(when: datetime) -> dict[str, str]:
         "month": f"{local.year}-{local.month}",
         "year": str(local.year),
     }
+
+
+class HeavyRain:
+    """Make up for the water lost while the bucket tips.
+
+    The bucket misses what falls during a fixed time at each tip. Pouring the
+    same water slowly then fast gives that time: the slow pour misses almost
+    nothing, the fast one misses the difference.
+    """
+
+    def __init__(self, slow: float, fast: float, seconds: float) -> None:
+        """Compute the lost time from the two pours."""
+        self.max_factor = slow / fast
+        self.lost_seconds = seconds / (fast - 1) * (1 - fast / slow)
+
+    def factor(self, interval: float) -> float:
+        """Correct a tip that came interval seconds after the previous one.
+
+        Never beyond the difference that was measured.
+        """
+        if interval * (1 - 1 / self.max_factor) <= self.lost_seconds:
+            return self.max_factor
+        return interval / (interval - self.lost_seconds)
 
 
 class RainGauge:
@@ -70,6 +99,20 @@ class RainGauge:
         )
         self.history: str | None = settings.get(CONF_HISTORY)
         self.total_entity_id: str | None = None
+        self.heavy_rain: HeavyRain | None = None
+        if settings.get(CONF_HEAVY_RAIN):
+            self.heavy_rain = HeavyRain(
+                settings[CONF_SLOW_PULSES],
+                settings[CONF_FAST_PULSES],
+                settings[CONF_FAST_SECONDS],
+            )
+        self._last_pulse: datetime | None = None
+
+        self.testing = False
+        self.test_pulses = 0
+        self._test_started: datetime | None = None
+        self._test_first: datetime | None = None
+        self._test_last: datetime | None = None
 
         self.total = 0.0
         self.sums = dict.fromkeys(PERIODS, 0.0)
@@ -164,6 +207,26 @@ class RainGauge:
         """Whether the source exists; past totals stay valid if it is offline."""
         return self.hass.states.get(self.source) is not None or self.total > 0
 
+    @property
+    def test_seconds(self) -> float:
+        """Time between the first and the last pulse of the test."""
+        if self._test_first is None or self._test_last is None:
+            return 0.0
+        return (self._test_last - self._test_first).total_seconds()
+
+    # ---- Test ----
+
+    @callback
+    def set_testing(self, testing: bool) -> None:
+        """Start or end a test, during which nothing counts as rain."""
+        if testing and not self.testing:
+            self.test_pulses = 0
+            self._test_first = self._test_last = None
+            self._test_started = dt_util.utcnow()
+        self.testing = testing
+        self._last_pulse = None
+        self._notify()
+
     # ---- Readings ----
 
     @callback
@@ -175,7 +238,7 @@ class RainGauge:
             # One tip opens and closes the contact once. A return from
             # "unavailable" is a reconnection, not rain.
             if old and old.state == STATE_OFF and new.state == STATE_ON:
-                self._add(self.mm_per_pulse)
+                self._pulses(1)
             return
         self._read(new.state, new.attributes.get(ATTR_UNIT_OF_MEASUREMENT))
 
@@ -190,9 +253,9 @@ class RainGauge:
             return
         if unit in DistanceConverter.VALID_UNITS:
             value = DistanceConverter.convert(value, unit, UnitOfLength.MILLIMETERS)
-            factor, one_step = 1.0, 0.5
+            count, one_step = self._add, 0.5
         else:
-            factor, one_step = self.mm_per_pulse, 1.0
+            count, one_step = self._pulses, 1.0
 
         now = dt_util.utcnow()
         previous = self._last_value
@@ -216,12 +279,30 @@ class RainGauge:
                     delta = max(0.0, value - before - after)
                     self._drop = None
         if delta > 0:
-            self._add(delta * factor)
+            count(delta)
         else:
             self._save()
 
     @callback
+    def _pulses(self, pulses: float) -> None:
+        """Handle new tips of the bucket."""
+        now = dt_util.utcnow()
+        previous, self._last_pulse = self._last_pulse, now
+        if self.testing:
+            self.test_pulses += round(pulses)
+            self._test_first = self._test_first or now
+            self._test_last = now
+        amount = pulses * self.mm_per_pulse
+        if self.heavy_rain and previous:
+            interval = (now - previous).total_seconds() / pulses
+            amount *= self.heavy_rain.factor(interval)
+        self._add(amount)
+
+    @callback
     def _add(self, amount: float) -> None:
+        if self.testing:
+            self._changed()
+            return
         now = dt_util.utcnow()
         self._roll(now)
         self.total += amount
@@ -251,6 +332,9 @@ class RainGauge:
     def _tick(self, now: datetime) -> None:
         """Every minute: end periods, end of rain, pending history."""
         self._roll(dt_util.utcnow())
+        since = self._test_last or self._test_started
+        if self.testing and since and dt_util.utcnow() - since >= TEST_TIMEOUT:
+            self.set_testing(False)
         self._notify()
         if (
             self.history

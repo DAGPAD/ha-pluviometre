@@ -41,17 +41,34 @@
         "data": {
           "source": "Capteur du pluviomètre",
           "mm_per_pulse": "Pluie pour une impulsion",
-          "dry_after": "Fin de la pluie après"
+          "dry_after": "Fin de la pluie après",
+          "heavy_rain": "Correction forte pluie"
         },
         "data_description": {
           "source": "Le compteur d'impulsions, le contact qui bascule, ou un capteur de pluie en mm.",
           "mm_per_pulse": "Quantité de pluie qui fait basculer l'auget une fois, indiquée dans la notice. Valeur courante : 0,3 mm. Sans effet si le capteur donne déjà des mm.",
-          "dry_after": "Durée sans aucune impulsion avant que « Il pleut » repasse à non."
+          "dry_after": "Durée sans aucune impulsion avant que « Il pleut » repasse à non.",
+          "heavy_rain": "Ajoute l'eau perdue quand l'auget bascule vite. Seulement pour un capteur qui compte les impulsions. Deux mesures te seront demandées à l'écran suivant."
+        }
+      },
+      "heavy_rain": {
+        "title": "Correction forte pluie",
+        "description": "Verse deux fois la même quantité d'eau, avec l'interrupteur « Mode test » allumé : une fois lentement, une fois vite. Recopie ici ce qu'affichent « Test : impulsions » et « Test : durée ». La correction ne concerne que la pluie à venir.",
+        "data": {
+          "slow_pulses": "Versement lent : impulsions",
+          "fast_pulses": "Versement rapide : impulsions",
+          "fast_seconds": "Versement rapide : durée"
+        },
+        "data_description": {
+          "fast_seconds": "Temps entre la première et la dernière impulsion."
         }
       }
     },
     "error": {
-      "intensity": "Ce capteur donne une intensité (mm/h), pas une quantité de pluie. Choisis le compteur ou un capteur en mm."
+      "intensity": "Ce capteur donne une intensité (mm/h), pas une quantité de pluie. Choisis le compteur ou un capteur en mm.",
+      "already_mm": "Ce capteur donne déjà des mm : l'appli ne voit pas les impulsions et ne peut pas les corriger. Choisis ton compteur d'impulsions, ou décoche cette case.",
+      "no_loss": "Le versement rapide compte autant d'impulsions que le lent, ou plus : il n'y a rien à corriger. Vérifie que les deux nombres ne sont pas inversés.",
+      "too_much_loss": "Plus de la moitié des impulsions manquent : le capteur en rate trop pour une correction fiable. Refais le test en versant moins vite."
     }
   },
   "entity": {
@@ -79,6 +96,12 @@
       },
       "last_rain": {
         "name": "Dernière pluie"
+      },
+      "test_pulses": {
+        "name": "Test : impulsions"
+      },
+      "test_seconds": {
+        "name": "Test : durée"
       }
     },
     "binary_sensor": {
@@ -88,6 +111,11 @@
           "on": "Oui",
           "off": "Non"
         }
+      }
+    },
+    "switch": {
+      "test": {
+        "name": "Mode test"
       }
     }
   }

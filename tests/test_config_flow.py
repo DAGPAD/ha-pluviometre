@@ -30,8 +30,30 @@ async def test_flow(hass):
     result = await options.async_init(entry.entry_id)
     result = await options.async_configure(
         result["flow_id"],
-        {"source": "counter.pluie", "mm_per_pulse": 0.3, "dry_after": 15},
+        {
+            "source": "counter.pluie",
+            "mm_per_pulse": 0.3,
+            "dry_after": 15,
+            "heavy_rain": False,
+        },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.runtime_data.mm_per_pulse == 0.3
+
+    hass.states.async_set("sensor.mm", "3", {"unit_of_measurement": "mm"})
+    form = {"mm_per_pulse": 0.3, "dry_after": 15, "heavy_rain": True}
+    pours = {"slow_pulses": 60, "fast_pulses": 51, "fast_seconds": 50}
+    result = await options.async_init(entry.entry_id)
+    flow_id = result["flow_id"]
+    result = await options.async_configure(flow_id, {"source": "sensor.mm", **form})
+    assert result["errors"] == {"heavy_rain": "already_mm"}
+    result = await options.async_configure(flow_id, {"source": "counter.pluie", **form})
+    assert result["step_id"] == "heavy_rain"
+    for fast, error in ((60, "no_loss"), (20, "too_much_loss")):
+        result = await options.async_configure(flow_id, {**pours, "fast_pulses": fast})
+        assert result["errors"] == {"base": error}
+    result = await options.async_configure(flow_id, pours)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.runtime_data.heavy_rain
