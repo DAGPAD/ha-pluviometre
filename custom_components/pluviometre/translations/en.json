@@ -1,0 +1,94 @@
+{
+  "title": "Rain gauge",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Your rain gauge",
+        "data": {
+          "name": "Name",
+          "source": "Rain gauge entity",
+          "history": "Take over the history of (optional)"
+        },
+        "data_description": {
+          "source": "The pulse counter, the contact that tips, or a rain sensor in mm.",
+          "history": "Your former rain sensor in mm. It is not changed: its past is only copied."
+        }
+      },
+      "settings": {
+        "title": "Settings",
+        "data": {
+          "mm_per_pulse": "Rain for one pulse",
+          "dry_after": "Rain ends after"
+        },
+        "data_description": {
+          "mm_per_pulse": "Amount of rain that tips the bucket once, found in the manual. Common value: 0.3 mm. Not used if the sensor already gives mm.",
+          "dry_after": "Time without any pulse before “Raining” turns off."
+        }
+      }
+    },
+    "error": {
+      "intensity": "This sensor gives an intensity (mm/h), not an amount of rain. Choose the counter or a sensor in mm.",
+      "no_history": "Home Assistant has no statistics in mm for this sensor. Choose another one or leave this empty."
+    },
+    "abort": {
+      "already_configured": "This entity is already used by a rain gauge."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "source": "Rain gauge entity",
+          "mm_per_pulse": "Rain for one pulse",
+          "dry_after": "Rain ends after"
+        },
+        "data_description": {
+          "source": "The pulse counter, the contact that tips, or a rain sensor in mm.",
+          "mm_per_pulse": "Amount of rain that tips the bucket once, found in the manual. Common value: 0.3 mm. Not used if the sensor already gives mm.",
+          "dry_after": "Time without any pulse before “Raining” turns off."
+        }
+      }
+    },
+    "error": {
+      "intensity": "This sensor gives an intensity (mm/h), not an amount of rain. Choose the counter or a sensor in mm."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total": {
+        "name": "Total rain"
+      },
+      "last_hour": {
+        "name": "Last hour"
+      },
+      "today": {
+        "name": "Today"
+      },
+      "yesterday": {
+        "name": "Yesterday"
+      },
+      "week": {
+        "name": "This week"
+      },
+      "month": {
+        "name": "This month"
+      },
+      "year": {
+        "name": "This year"
+      },
+      "last_rain": {
+        "name": "Last rain"
+      }
+    },
+    "binary_sensor": {
+      "raining": {
+        "name": "Raining",
+        "state": {
+          "on": "Yes",
+          "off": "No"
+        }
+      }
+    }
+  }
+}

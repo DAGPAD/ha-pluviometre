@@ -1,0 +1,13 @@
+{
+  "domain": "pluviometre",
+  "name": "Pluviomètre",
+  "after_dependencies": ["counter", "mqtt", "template"],
+  "codeowners": ["@antoinedag35"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "recorder"],
+  "documentation": "https://github.com/antoinedag35/ha-pluviometre",
+  "integration_type": "device",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/antoinedag35/ha-pluviometre/issues",
+  "version": "1.0.0"
+}

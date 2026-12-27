@@ -1,0 +1,17 @@
+{
+  "entity": {
+    "sensor": {
+      "total": { "default": "mdi:water" },
+      "last_hour": { "default": "mdi:weather-pouring" },
+      "today": { "default": "mdi:weather-rainy" },
+      "yesterday": { "default": "mdi:weather-rainy" },
+      "week": { "default": "mdi:calendar-week" },
+      "month": { "default": "mdi:calendar-month" },
+      "year": { "default": "mdi:calendar" },
+      "last_rain": { "default": "mdi:clock-outline" }
+    },
+    "binary_sensor": {
+      "raining": { "default": "mdi:weather-cloudy", "state": { "on": "mdi:weather-rainy" } }
+    }
+  }
+}

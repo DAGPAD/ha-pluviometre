@@ -1,0 +1,94 @@
+{
+  "title": "Pluviomètre",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ton pluviomètre",
+        "data": {
+          "name": "Nom",
+          "source": "Capteur du pluviomètre",
+          "history": "Reprendre l'historique de (facultatif)"
+        },
+        "data_description": {
+          "source": "Le compteur d'impulsions, le contact qui bascule, ou un capteur de pluie en mm.",
+          "history": "Ton ancien capteur de pluie en mm. Il n'est pas modifié : son passé est seulement recopié."
+        }
+      },
+      "settings": {
+        "title": "Réglages",
+        "data": {
+          "mm_per_pulse": "Pluie pour une impulsion",
+          "dry_after": "Fin de la pluie après"
+        },
+        "data_description": {
+          "mm_per_pulse": "Quantité de pluie qui fait basculer l'auget une fois, indiquée dans la notice. Valeur courante : 0,3 mm. Sans effet si le capteur donne déjà des mm.",
+          "dry_after": "Durée sans aucune impulsion avant que « Il pleut » repasse à non."
+        }
+      }
+    },
+    "error": {
+      "intensity": "Ce capteur donne une intensité (mm/h), pas une quantité de pluie. Choisis le compteur ou un capteur en mm.",
+      "no_history": "Home Assistant n'a pas de statistiques en mm pour ce capteur. Choisis-en un autre ou laisse vide."
+    },
+    "abort": {
+      "already_configured": "Ce capteur est déjà utilisé par un pluviomètre."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Réglages",
+        "data": {
+          "source": "Capteur du pluviomètre",
+          "mm_per_pulse": "Pluie pour une impulsion",
+          "dry_after": "Fin de la pluie après"
+        },
+        "data_description": {
+          "source": "Le compteur d'impulsions, le contact qui bascule, ou un capteur de pluie en mm.",
+          "mm_per_pulse": "Quantité de pluie qui fait basculer l'auget une fois, indiquée dans la notice. Valeur courante : 0,3 mm. Sans effet si le capteur donne déjà des mm.",
+          "dry_after": "Durée sans aucune impulsion avant que « Il pleut » repasse à non."
+        }
+      }
+    },
+    "error": {
+      "intensity": "Ce capteur donne une intensité (mm/h), pas une quantité de pluie. Choisis le compteur ou un capteur en mm."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total": {
+        "name": "Pluie totale"
+      },
+      "last_hour": {
+        "name": "Dernière heure"
+      },
+      "today": {
+        "name": "Aujourd'hui"
+      },
+      "yesterday": {
+        "name": "Hier"
+      },
+      "week": {
+        "name": "Cette semaine"
+      },
+      "month": {
+        "name": "Ce mois"
+      },
+      "year": {
+        "name": "Cette année"
+      },
+      "last_rain": {
+        "name": "Dernière pluie"
+      }
+    },
+    "binary_sensor": {
+      "raining": {
+        "name": "Il pleut",
+        "state": {
+          "on": "Oui",
+          "off": "Non"
+        }
+      }
+    }
+  }
+}
